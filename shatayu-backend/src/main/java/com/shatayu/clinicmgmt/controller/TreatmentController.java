@@ -1,5 +1,7 @@
 package com.shatayu.clinicmgmt.controller;
 
+import com.shatayu.clinicmgmt.dto.DateRangeSummary;
+import com.shatayu.clinicmgmt.dto.MonthlySummary;
 import com.shatayu.clinicmgmt.entity.PatientPanchkarma;
 import com.shatayu.clinicmgmt.entity.Treatment;
 import com.shatayu.clinicmgmt.service.PatientPanchkarmaService;
@@ -12,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
+import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:5173")
@@ -53,6 +56,12 @@ public class TreatmentController {
         return patientPanchkarmaService.savePatientPanchkarma(patientPanchkarma);
     }
 
+    @DeleteMapping("/patientPanchkarma/{patientPanchId}")
+    public void deletePatientPanchkarma(@PathVariable Long patientPanchId) {
+        logger.info("Deleting patient panchkarma with id: {}", patientPanchId);
+        patientPanchkarmaService.deletePatientPanchkarma(patientPanchId);
+    }
+
     @GetMapping("/treatmentsByDate")
     public Page<Treatment> getTreatmentsByDateRange(
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
@@ -71,5 +80,37 @@ public class TreatmentController {
             @RequestParam(defaultValue = "500") int limit) {
         logger.info("Fetching panchkarma treatments from {} to {}", startDate, endDate);
         return patientPanchkarmaService.getPanchkarmaByDateRange(startDate, endDate, offset, limit);
+    }
+
+    @GetMapping("/treatmentsByDate/summary")
+    public DateRangeSummary getTreatmentSummary(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+        logger.info("Summarizing treatments from {} to {}", startDate, endDate);
+        return treatmentService.getTreatmentSummary(startDate, endDate);
+    }
+
+    @GetMapping("/panchkarmaByDate/summary")
+    public DateRangeSummary getPanchkarmaSummary(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+        logger.info("Summarizing panchkarma treatments from {} to {}", startDate, endDate);
+        return patientPanchkarmaService.getPanchkarmaSummary(startDate, endDate);
+    }
+
+    @GetMapping("/treatmentsByDate/monthly")
+    public List<MonthlySummary> getTreatmentMonthlySummary(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+        logger.info("Fetching monthly treatment summary from {} to {}", startDate, endDate);
+        return treatmentService.getTreatmentMonthlySummary(startDate, endDate);
+    }
+
+    @GetMapping("/panchkarmaByDate/monthly")
+    public List<MonthlySummary> getPanchkarmaMonthlySummary(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+        logger.info("Fetching monthly panchkarma summary from {} to {}", startDate, endDate);
+        return patientPanchkarmaService.getPanchkarmaMonthlySummary(startDate, endDate);
     }
 }

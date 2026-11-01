@@ -110,11 +110,11 @@ export interface PageTreatment {
   totalPages?: number;
   /** @format int64 */
   totalElements?: number;
-  /** @format int32 */
-  numberOfElements?: number;
+  pageable?: PageableObject;
   first?: boolean;
   last?: boolean;
-  pageable?: PageableObject;
+  /** @format int32 */
+  numberOfElements?: number;
   /** @format int32 */
   size?: number;
   content?: Treatment[];
@@ -147,11 +147,11 @@ export interface PagePatient {
   totalPages?: number;
   /** @format int64 */
   totalElements?: number;
-  /** @format int32 */
-  numberOfElements?: number;
+  pageable?: PageableObject;
   first?: boolean;
   last?: boolean;
-  pageable?: PageableObject;
+  /** @format int32 */
+  numberOfElements?: number;
   /** @format int32 */
   size?: number;
   content?: Patient[];
@@ -166,11 +166,11 @@ export interface PagePatientPanchkarma {
   totalPages?: number;
   /** @format int64 */
   totalElements?: number;
-  /** @format int32 */
-  numberOfElements?: number;
+  pageable?: PageableObject;
   first?: boolean;
   last?: boolean;
-  pageable?: PageableObject;
+  /** @format int32 */
+  numberOfElements?: number;
   /** @format int32 */
   size?: number;
   content?: PatientPanchkarma[];
@@ -416,6 +416,54 @@ export class Api<
         type: ContentType.Json,
         ...params,
       }),
+
+    /**
+     * No description
+     *
+     * @tags treatment-controller
+     * @name DeletePatientPanchkarma
+     * @request DELETE:/patientPanchkarma/{patientPanchId}
+     */
+    deletePatientPanchkarma: (
+      patientPanchId: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/patientPanchkarma/${patientPanchId}`,
+        method: "DELETE",
+        ...params,
+      }),
+  };
+  panchkarmaType = {
+    /**
+     * No description
+     *
+     * @tags panchkarma-controller
+     * @name SavePanchkarma
+     * @request POST:/panchkarmaType
+     */
+    savePanchkarma: (data: Panchkarma, params: RequestParams = {}) =>
+      this.request<Panchkarma, any>({
+        path: `/panchkarmaType`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags panchkarma-controller
+     * @name DeletePanchkarma
+     * @request DELETE:/panchkarmaType/{panchkarmaId}
+     */
+    deletePanchkarma: (panchkarmaId: number, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/panchkarmaType/${panchkarmaId}`,
+        method: "DELETE",
+        ...params,
+      }),
   };
   drug = {
     /**
@@ -557,6 +605,21 @@ export class Api<
         path: `/search`,
         method: "GET",
         query: query,
+        ...params,
+      }),
+  };
+  panchkarmas = {
+    /**
+     * No description
+     *
+     * @tags panchkarma-controller
+     * @name GetAllPanchkarma
+     * @request GET:/panchkarmas
+     */
+    getAllPanchkarma: (params: RequestParams = {}) =>
+      this.request<Panchkarma[], any>({
+        path: `/panchkarmas`,
+        method: "GET",
         ...params,
       }),
   };

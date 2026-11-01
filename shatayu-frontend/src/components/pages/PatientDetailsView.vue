@@ -169,18 +169,22 @@
           />
         </div>
 
-        <ProgressSpinner v-if="loadingTreatments && treatments.length === 0" style="width: 50px; height: 50px" />
-
-        <div ref="treatmentScrollContainer" class="scroll-container" @scroll="onTreatmentScroll">
-          <DataTable
-            :value="treatments"
-            selectionMode="single"
-            dataKey="treatmentId"
-            class="mb-3"
-            @row-click="onTreatmentRowClick"
-            :rowHover="true"
-            style="cursor: pointer"
-          >
+        <DataTable
+          :value="treatments"
+          lazy
+          paginator
+          :rows="treatmentRows"
+          :totalRecords="treatmentTotalRecords"
+          :loading="loadingTreatments"
+          :rowsPerPageOptions="[10, 25, 50]"
+          @page="onTreatmentsPage"
+          selectionMode="single"
+          dataKey="treatmentId"
+          class="mb-3"
+          @row-click="onTreatmentRowClick"
+          :rowHover="true"
+          style="cursor: pointer"
+        >
             <Column field="treatmentDate" header="Date" style="width: 15%">
               <template #body="slotProps">
                 {{ formatDate(slotProps.data.treatmentDate) }}
@@ -215,10 +219,6 @@
             <Column field="amountPaid" header="Amount Paid" style="width: 10%" />
             <Column field="balance" header="Balance" style="width: 10%" />
           </DataTable>
-          <div v-if="loadingTreatments && treatments.length > 0" class="text-center py-3">
-            <ProgressSpinner style="width: 30px; height: 30px" />
-          </div>
-        </div>
       </AccordionTab>
 
       <!-- Panchkarma Treatment Accordion -->
@@ -248,11 +248,15 @@
           />
         </div>
 
-        <ProgressSpinner v-if="loadingPanchkarma && panchkarmaList.length === 0" style="width: 50px; height: 50px" />
-
-        <div ref="panchkarmaScrollContainer" class="scroll-container" @scroll="onPanchkarmaScroll">
-          <DataTable
+        <DataTable
             :value="panchkarmaList"
+            lazy
+            paginator
+            :rows="panchkarmaRows"
+            :totalRecords="panchkarmaTotalRecords"
+            :loading="loadingPanchkarma"
+            :rowsPerPageOptions="[10, 25, 50]"
+            @page="onPanchkarmaPage"
             v-model:selection="selectedPanchkarma"
             selectionMode="single"
             dataKey="patientPanchId"
@@ -274,10 +278,6 @@
               </template>
             </Column>
           </DataTable>
-          <div v-if="loadingPanchkarma && panchkarmaList.length > 0" class="text-center py-3">
-            <ProgressSpinner style="width: 30px; height: 30px" />
-          </div>
-        </div>
       </AccordionTab>
     </Accordion>
 
@@ -296,6 +296,12 @@
       :patientId="patient.patientId"
       @saved="onPanchkarmaSaved"
     />
+
+    <!-- Success Dialog -->
+    <SuccessDialog
+      v-model:visible="showSuccessDialog"
+      :message="successMessage"
+    />
   </div>
 </template>
 
@@ -313,10 +319,10 @@ import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import Accordion from "primevue/accordion";
 import AccordionTab from "primevue/accordiontab";
-import ProgressSpinner from "primevue/progressspinner";
 import apiService from "@/api/apiservice";
 import AddTreatmentModal from "@/components/pages/saveviews/AddTreatmentModal.vue";
 import AddPanchkarmaModal from "@/components/pages/saveviews/AddPanchkarmaModal.vue";
+import SuccessDialog from "@/components/SuccessDialog.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -343,11 +349,9 @@ const sexOptions = ref(["Male", "Female", "Other"]);
 
 // Treatments list
 const treatments = ref([]);
+const treatmentTotalRecords = ref(0);
 const loadingTreatments = ref(false);
-const treatmentPage = ref(0);
-const treatmentPageSize = 10;
-const hasMoreTreatments = ref(true);
-const treatmentScrollContainer = ref(null);
+const treatmentRows = ref(10);
 
 // Treatment modal state
 const showTreatmentModal = ref(false);
@@ -355,14 +359,16 @@ const selectedTreatment = ref(null);
 
 // Panchkarma state
 const panchkarmaList = ref([]);
+const panchkarmaTotalRecords = ref(0);
 const loadingPanchkarma = ref(false);
+const panchkarmaRows = ref(10);
 const selectedPanchkarma = ref(null);
 const showPanchkarmaModal = ref(false);
 const selectedPanchkarmaForEdit = ref(null);
-const panchkarmaPage = ref(0);
-const panchkarmaPageSize = 10;
-const hasMorePanchkarma = ref(true);
-const panchkarmaScrollContainer = ref(null);
+
+// Success dialog state
+const showSuccessDialog = ref(false);
+const successMessage = ref("");
 
 const goBack = () => {
   router.push("/patients");
@@ -389,29 +395,20 @@ const loadPatientData = () => {
   }
 };
 
-const loadTreatments = async (reset = false) => {
+const loadTreatments = async (first = 0, rows = treatmentRows.value) => {
   if (!patient.patientId) return;
-  if (loadingTreatments.value) return;
-  if (!reset && !hasMoreTreatments.value) return;
-
-  if (reset) {
-    treatmentPage.value = 0;
-    treatments.value = [];
-    hasMoreTreatments.value = true;
-  }
 
   loadingTreatments.value = true;
   try {
     const resp = await apiService.treatments.getTreatmentsByPatientId({
       patientId: patient.patientId,
-      offset: treatmentPage.value,
-      limit: treatmentPageSize,
+      offset: first,
+      limit: rows,
     });
     const page = resp.data;
-    const items = page.content || [];
-    treatments.value = [...treatments.value, ...items];
-    hasMoreTreatments.value = !page.last;
-    treatmentPage.value++;
+    treatments.value = page.content || [];
+    treatmentTotalRecords.value = page.totalElements || 0;
+    treatmentRows.value = rows;
   } catch (error) {
     console.error("Error loading treatments:", error.message);
   } finally {
@@ -419,11 +416,8 @@ const loadTreatments = async (reset = false) => {
   }
 };
 
-const onTreatmentScroll = (event) => {
-  const el = event.target;
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 10) {
-    loadTreatments();
-  }
+const onTreatmentsPage = (event) => {
+  loadTreatments(event.first, event.rows);
 };
 
 const formatDate = (dateStr) => {
@@ -443,33 +437,26 @@ const onTreatmentRowClick = (event) => {
 };
 
 const onTreatmentSaved = () => {
-  loadTreatments(true);
+  loadTreatments(0, treatmentRows.value);
+  successMessage.value = "Treatment saved successfully";
+  showSuccessDialog.value = true;
 };
 
 // Panchkarma methods
-const loadPanchkarma = async (reset = false) => {
+const loadPanchkarma = async (first = 0, rows = panchkarmaRows.value) => {
   if (!patient.patientId) return;
-  if (loadingPanchkarma.value) return;
-  if (!reset && !hasMorePanchkarma.value) return;
-
-  if (reset) {
-    panchkarmaPage.value = 0;
-    panchkarmaList.value = [];
-    hasMorePanchkarma.value = true;
-  }
 
   loadingPanchkarma.value = true;
   try {
     const resp = await apiService.panchkarma.getPanchkarmaByPatientId({
       patientId: patient.patientId,
-      offset: panchkarmaPage.value,
-      limit: panchkarmaPageSize,
+      offset: first,
+      limit: rows,
     });
     const page = resp.data;
-    const items = page.content || [];
-    panchkarmaList.value = [...panchkarmaList.value, ...items];
-    hasMorePanchkarma.value = !page.last;
-    panchkarmaPage.value++;
+    panchkarmaList.value = page.content || [];
+    panchkarmaTotalRecords.value = page.totalElements || 0;
+    panchkarmaRows.value = rows;
   } catch (error) {
     console.error("Error loading panchkarma:", error.message);
   } finally {
@@ -477,11 +464,8 @@ const loadPanchkarma = async (reset = false) => {
   }
 };
 
-const onPanchkarmaScroll = (event) => {
-  const el = event.target;
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 10) {
-    loadPanchkarma();
-  }
+const onPanchkarmaPage = (event) => {
+  loadPanchkarma(event.first, event.rows);
 };
 
 const openNewPanchkarma = () => {
@@ -500,11 +484,11 @@ const deletePanchkarma = async () => {
   if (!confirm("Are you sure you want to delete this panchkarma treatment?")) return;
 
   try {
-    await apiService.instance.delete(
-      `/patientPanchkarma/${selectedPanchkarma.value.patientPanchId}`
+    await apiService.patientPanchkarma.deletePatientPanchkarma(
+      selectedPanchkarma.value.patientPanchId
     );
     selectedPanchkarma.value = null;
-    loadPanchkarma(true);
+    loadPanchkarma(0, panchkarmaRows.value);
   } catch (error) {
     console.error("Error deleting panchkarma:", error.message);
     alert("Error deleting panchkarma treatment");
@@ -513,7 +497,7 @@ const deletePanchkarma = async () => {
 
 const onPanchkarmaSaved = () => {
   selectedPanchkarma.value = null;
-  loadPanchkarma(true);
+  loadPanchkarma(0, panchkarmaRows.value);
 };
 
 const savingPatient = ref(false);
@@ -526,7 +510,8 @@ const savePatient = async () => {
       initialDate: patient.initialDate ? patient.initialDate.toISOString() : null,
     };
     await apiService.patient.savePatient(payload);
-    alert("Patient details saved successfully");
+    successMessage.value = "Patient details saved successfully";
+    showSuccessDialog.value = true;
   } catch (error) {
     console.error("Error saving patient:", error.message);
     alert("Error saving patient details");
@@ -605,11 +590,6 @@ onMounted(() => {
   margin-bottom: 1rem;
   display: flex;
   gap: 0.5rem;
-}
-
-.scroll-container {
-  max-height: 400px;
-  overflow-y: auto;
 }
 
 .status-badge {

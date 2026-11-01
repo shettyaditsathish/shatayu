@@ -15,6 +15,8 @@ import AddPatientView from './components/pages/saveviews/AddPatientView.vue';
 import PatientDetailsView from './components/pages/PatientDetailsView.vue';
 import DrugsView from './components/pages/DrugsView.vue';
 import TreatmentByDateView from './components/pages/TreatmentByDateView.vue';
+import ExpensesView from './components/pages/ExpensesView.vue';
+import ChartsView from './components/pages/ChartsView.vue';
 const routes = [
 
   { path: '/patients', component: PatientsView },
@@ -24,6 +26,8 @@ const routes = [
    { path: '/patientDetails', component: PatientDetailsView },
    { path: '/drugs', component: DrugsView },
    { path: '/treatmentByDate', component: TreatmentByDateView },
+   { path: '/expenses', component: ExpensesView },
+   { path: '/charts', component: ChartsView },
 ]
 
 const router = createRouter({

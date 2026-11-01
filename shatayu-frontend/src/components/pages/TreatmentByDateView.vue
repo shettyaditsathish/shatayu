@@ -33,7 +33,8 @@
             icon="pi pi-calculator"
             severity="info"
             @click="calculate"
-            :disabled="treatments.length === 0 && panchkarmaList.length === 0"
+            :loading="calculating"
+            :disabled="!startDate || !endDate"
           />
         </div>
       </div>
@@ -78,11 +79,17 @@
       </div>
 
       <!-- Treatment List -->
-      <div v-if="treatments.length > 0" class="table-section">
+      <div v-if="treatmentTotalRecords > 0" class="table-section">
         <Panel header="Treatment List" toggleable>
           <DataTable
             :value="treatments"
-            scrollHeight="40vh"
+            lazy
+            paginator
+            :rows="treatmentRows"
+            :totalRecords="treatmentTotalRecords"
+            :loading="treatmentListLoading"
+            :rowsPerPageOptions="[10, 25, 50, 100]"
+            @page="onTreatmentsPage"
             :rowHover="true"
             class="data-table"
           >
@@ -133,11 +140,17 @@
       </div>
 
       <!-- Panchkarma Treatment List -->
-      <div v-if="panchkarmaList.length > 0" class="table-section">
+      <div v-if="panchkarmaTotalRecords > 0" class="table-section">
         <Panel header="Panchkarma Treatment List" toggleable>
           <DataTable
             :value="panchkarmaList"
-            scrollHeight="40vh"
+            lazy
+            paginator
+            :rows="panchkarmaRows"
+            :totalRecords="panchkarmaTotalRecords"
+            :loading="panchkarmaListLoading"
+            :rowsPerPageOptions="[10, 25, 50, 100]"
+            @page="onPanchkarmaPage"
             :rowHover="true"
             class="data-table"
           >
@@ -194,7 +207,7 @@
 
       <!-- No Results -->
       <Message
-        v-if="!loading && searched && treatments.length === 0 && panchkarmaList.length === 0"
+        v-if="!loading && searched && treatmentTotalRecords === 0 && panchkarmaTotalRecords === 0"
         severity="info"
         :closable="false"
         class="msg"
@@ -221,7 +234,18 @@ const startDate = ref(new Date(now.getFullYear(), now.getMonth(), 1));
 const endDate = ref(new Date(now.getFullYear(), now.getMonth() + 1, 0));
 
 const treatments = ref([]);
+const treatmentTotalRecords = ref(0);
+const treatmentListLoading = ref(false);
+const treatmentRows = ref(25);
+
 const panchkarmaList = ref([]);
+const panchkarmaTotalRecords = ref(0);
+const panchkarmaListLoading = ref(false);
+const panchkarmaRows = ref(25);
+
+const submittedStart = ref(null);
+const submittedEnd = ref(null);
+
 const loading = ref(false);
 const errorMessage = ref("");
 const searched = ref(false);
@@ -267,64 +291,124 @@ const fetchData = async () => {
 
   const start = toApiDate(startDate.value);
   const end = toApiDate(endDate.value);
+  submittedStart.value = start;
+  submittedEnd.value = end;
 
   try {
     const [treatmentResp, panchkarmaResp] = await Promise.all([
       axios.get("http://localhost:8080/treatmentsByDate", {
-        params: { startDate: start, endDate: end },
+        params: { startDate: start, endDate: end, offset: 0, limit: treatmentRows.value },
       }),
       axios.get("http://localhost:8080/panchkarmaByDate", {
-        params: { startDate: start, endDate: end },
+        params: { startDate: start, endDate: end, offset: 0, limit: panchkarmaRows.value },
       }),
     ]);
 
     treatments.value = treatmentResp.data.content || [];
+    treatmentTotalRecords.value = treatmentResp.data.totalElements || 0;
     panchkarmaList.value = panchkarmaResp.data.content || [];
+    panchkarmaTotalRecords.value = panchkarmaResp.data.totalElements || 0;
   } catch (error) {
     errorMessage.value = `Error fetching data: ${error.message}`;
     treatments.value = [];
     panchkarmaList.value = [];
+    treatmentTotalRecords.value = 0;
+    panchkarmaTotalRecords.value = 0;
   } finally {
     loading.value = false;
   }
 };
 
-const calculate = () => {
-  treatmentCount.value = treatments.value.length;
-  treatmentTotal.value = treatments.value.reduce(
-    (sum, t) => sum + (t.amountPaid || 0),
-    0
-  );
+// Page-based lazy loading: `event.first` is the item offset (page * rows), which
+// matches the backend's offset/limit paging exactly — no row cap, any page reachable.
+const onTreatmentsPage = async (event) => {
+  if (!submittedStart.value || !submittedEnd.value) return;
+  treatmentListLoading.value = true;
+  try {
+    const resp = await axios.get("http://localhost:8080/treatmentsByDate", {
+      params: { startDate: submittedStart.value, endDate: submittedEnd.value, offset: event.first, limit: event.rows },
+    });
+    treatments.value = resp.data.content || [];
+    treatmentTotalRecords.value = resp.data.totalElements || 0;
+    treatmentRows.value = event.rows;
+  } catch (error) {
+    errorMessage.value = `Error loading treatments: ${error.message}`;
+  } finally {
+    treatmentListLoading.value = false;
+  }
+};
 
-  panchkarmaCount.value = panchkarmaList.value.length;
-  panchkarmaTotal.value = panchkarmaList.value.reduce(
-    (sum, p) => sum + (p.amountPaid || 0),
-    0
-  );
+const onPanchkarmaPage = async (event) => {
+  if (!submittedStart.value || !submittedEnd.value) return;
+  panchkarmaListLoading.value = true;
+  try {
+    const resp = await axios.get("http://localhost:8080/panchkarmaByDate", {
+      params: { startDate: submittedStart.value, endDate: submittedEnd.value, offset: event.first, limit: event.rows },
+    });
+    panchkarmaList.value = resp.data.content || [];
+    panchkarmaTotalRecords.value = resp.data.totalElements || 0;
+    panchkarmaRows.value = event.rows;
+  } catch (error) {
+    errorMessage.value = `Error loading panchkarma: ${error.message}`;
+  } finally {
+    panchkarmaListLoading.value = false;
+  }
+};
 
-  // Count "new" treatments (first treatment for a patient in this range)
-  const patientFirstTreatment = new Set();
-  treatments.value.forEach((t) => {
-    patientFirstTreatment.add(t.patientId);
-  });
-  newTreatmentCount.value = patientFirstTreatment.size;
+const calculating = ref(false);
 
-  grandTotal.value = treatmentTotal.value + panchkarmaTotal.value;
+const calculate = async () => {
+  if (!startDate.value || !endDate.value) {
+    errorMessage.value = "Please select both start and end dates";
+    return;
+  }
 
-  summaryRows.value = [
-    {
-      subject: "Treatments",
-      count: treatmentCount.value,
-      totalAmount: treatmentTotal.value,
-    },
-    {
-      subject: "Panchkarma Treatments",
-      count: panchkarmaCount.value,
-      totalAmount: panchkarmaTotal.value,
-    },
-  ];
+  const start = toApiDate(startDate.value);
+  const end = toApiDate(endDate.value);
 
-  showSummary.value = true;
+  calculating.value = true;
+  errorMessage.value = "";
+  try {
+    // Aggregated in the database across the full date range (not just the
+    // page of rows loaded into the table), so this is accurate no matter
+    // how many treatments fall within the range.
+    const [treatmentSummaryResp, panchkarmaSummaryResp] = await Promise.all([
+      axios.get("http://localhost:8080/treatmentsByDate/summary", {
+        params: { startDate: start, endDate: end },
+      }),
+      axios.get("http://localhost:8080/panchkarmaByDate/summary", {
+        params: { startDate: start, endDate: end },
+      }),
+    ]);
+
+    treatmentCount.value = treatmentSummaryResp.data.count || 0;
+    treatmentTotal.value = treatmentSummaryResp.data.totalAmount || 0;
+    newTreatmentCount.value = treatmentSummaryResp.data.distinctPatientCount || 0;
+
+    panchkarmaCount.value = panchkarmaSummaryResp.data.count || 0;
+    panchkarmaTotal.value = panchkarmaSummaryResp.data.totalAmount || 0;
+
+    grandTotal.value = treatmentTotal.value + panchkarmaTotal.value;
+
+    summaryRows.value = [
+      {
+        subject: "Treatments",
+        count: treatmentCount.value,
+        totalAmount: treatmentTotal.value,
+      },
+      {
+        subject: "Panchkarma Treatments",
+        count: panchkarmaCount.value,
+        totalAmount: panchkarmaTotal.value,
+      },
+    ];
+
+    showSummary.value = true;
+  } catch (error) {
+    errorMessage.value = `Error calculating summary: ${error.message}`;
+  } finally {
+    calculating.value = false;
+  }
 };
 </script>
 

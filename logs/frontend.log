@@ -1,0 +1,84 @@
+
+> shatayu-frontend@0.0.0 dev
+> vite
+
+
+  VITE v7.0.6  ready in 419 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+12:04:01 PM [vite] (client) hmr update /src/components/pages/PanchkarmaView.vue
+12:04:07 PM [vite] (client) hmr update /src/components/pages/PanchkarmaView.vue
+12:14:40 PM [vite] (client) hmr update /src/components/pages/saveviews/AddPanchkarmaModal.vue, /src/components/pages/saveviews/AddPanchkarmaModal.vue?vue&type=style&index=0&scoped=6b29041b&lang.css
+12:15:04 PM [vite] (client) hmr update /src/components/pages/PanchkarmaView.vue
+12:15:09 PM [vite] (client) hmr update /src/components/pages/PanchkarmaView.vue
+12:15:25 PM [vite] (client) hmr update /src/components/pages/panchkarma/PanchkarmaCalendarTab.vue
+12:20:19 PM [vite] (client) hmr update /src/components/pages/saveviews/PanchkarmaAppointmentForm.vue
+10:37:52 AM [vite] (client) page reload src/main.js
+10:37:56 AM [vite] (client) hmr update /src/components/SideBar.vue
+7:09:13 PM [vite] (client) hmr update /src/components/pages/saveviews/AddTreatmentModal.vue
+7:09:18 PM [vite] (client) hmr update /src/components/pages/saveviews/AddTreatmentModal.vue
+7:09:23 PM [vite] (client) hmr update /src/components/pages/saveviews/AddTreatmentModal.vue
+7:09:27 PM [vite] (client) hmr update /src/components/pages/saveviews/AddTreatmentModal.vue
+7:12:21 PM [vite] (client) hmr update /src/components/pages/saveviews/AddTreatmentModal.vue
+7:30:26 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:30:34 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:30:43 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:00 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:05 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:09 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:14 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:27 PM [vite] (client) hmr update /src/components/pages/TreatmentByDateView.vue
+7:38:41 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:38:41 PM [vite] Internal server error: Element is missing end tag.
+  Plugin: vite:vue
+  File: /Users/aditshetty/dev/shatayu/shatayu-frontend/src/components/pages/PatientDetailsView.vue:162:7
+  160|      <Accordion :multiple="true" :activeIndex="[0]">
+  161|        <!-- Treatment Accordion -->
+  162|        <AccordionTab header="Treatment">
+     |         ^
+  163|          <div class="section-actions">
+  164|            <Button
+      at createCompilerError (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:1364:17)
+      at emitError (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2956:5)
+      at Object.onclosetag (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2315:13)
+      at Tokenizer.stateInClosingTagName (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:785:16)
+      at Tokenizer.parse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:1143:16)
+      at Object.baseParse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2995:13)
+      at Object.parse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js:907:23)
+      at Object.parse$1 [as parse] (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js:1801:24)
+      at createDescriptor (file:///Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs:72:43)
+      at handleHotUpdate (file:///Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs:2201:26)
+7:38:48 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:38:53 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:38:53 PM [vite] Internal server error: Element is missing end tag.
+  Plugin: vite:vue
+  File: /Users/aditshetty/dev/shatayu/shatayu-frontend/src/components/pages/PatientDetailsView.vue:225:7
+  223|  
+  224|        <!-- Panchkarma Treatment Accordion -->
+  225|        <AccordionTab header="Panchkarma Treatment">
+     |         ^
+  226|          <div class="section-actions">
+  227|            <Button
+      at createCompilerError (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:1364:17)
+      at emitError (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2956:5)
+      at Object.onclosetag (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2315:13)
+      at Tokenizer.stateInClosingTagName (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:785:16)
+      at Tokenizer.parse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:1143:16)
+      at Object.baseParse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js:2995:13)
+      at Object.parse (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js:907:23)
+      at Object.parse$1 [as parse] (/Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js:1801:24)
+      at createDescriptor (file:///Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs:72:43)
+      at handleHotUpdate (file:///Users/aditshetty/dev/shatayu/shatayu-frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs:2201:26)
+7:38:58 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:04 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:12 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:21 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:31 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:37 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue
+7:39:42 PM [vite] (client) hmr update /src/components/pages/PatientDetailsView.vue?vue&type=style&index=0&scoped=73b78a3b&lang.css
+8:53:10 PM [vite] (client) page reload src/main.js
+8:53:11 PM [vite] (client) ✨ new dependencies optimized: chart.js, vue-chartjs
+8:53:11 PM [vite] (client) ✨ optimized dependencies changed. reloading
+8:53:13 PM [vite] (client) page reload src/main.js
+8:53:17 PM [vite] (client) hmr update /src/components/SideBar.vue

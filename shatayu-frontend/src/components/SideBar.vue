@@ -79,6 +79,18 @@ const navItems = [
     path: "/treatmentByDate",
     icon: "pi pi-calendar",
   },
+  {
+    name: "expenses",
+    label: "Clinic Expenses",
+    path: "/expenses",
+    icon: "pi pi-wallet",
+  },
+  {
+    name: "charts",
+    label: "Charts",
+    path: "/charts",
+    icon: "pi pi-chart-bar",
+  },
 ];
 
 const activeItem = ref("dashboard");

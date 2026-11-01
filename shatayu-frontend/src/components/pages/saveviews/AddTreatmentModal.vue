@@ -101,7 +101,7 @@
                 label="calc"
                 severity="secondary"
                 outlined
-                @click="calculateBalance"
+                @click="showCalcModal = true"
               />
             </div>
           </div>
@@ -270,6 +270,12 @@
         </div>
       </div>
 
+      <TreatmentCostCalculatorModal
+        v-model:visible="showCalcModal"
+        :medicine-cost="medicineCost"
+        @save-cost="onSaveCost"
+      />
+
       <template #footer>
         <Button
           label="Cancel"
@@ -281,6 +287,7 @@
           label="Submit Data"
           icon="pi pi-check"
           class="btn-accent"
+          :loading="saving"
           @click="submitData"
         />
       </template>
@@ -289,7 +296,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from "vue";
+import { ref, reactive, computed, watch, onMounted } from "vue";
 import {
   Button,
   Column,
@@ -301,6 +308,7 @@ import {
   Textarea,
 } from "primevue";
 import apiService from "@/api/apiservice";
+import TreatmentCostCalculatorModal from "./TreatmentCostCalculatorModal.vue";
 
 const props = defineProps({
   treatment: {
@@ -324,6 +332,8 @@ const selectedRow = ref(null);
 let nextId = 1;
 
 const drugs = ref([]);
+const saving = ref(false);
+const treatmentId = ref(null);
 
 onMounted(async () => {
   try {
@@ -355,6 +365,7 @@ watch(
   () => props.treatment,
   (newTreatment) => {
     if (newTreatment) {
+      treatmentId.value = newTreatment.treatmentId || null;
       formData.treatmentDate = newTreatment.treatmentDate
         ? new Date(newTreatment.treatmentDate)
         : new Date();
@@ -412,6 +423,26 @@ const calculateBalance = () => {
   formData.balance = formData.totalAmount - formData.amountPaid;
 };
 
+const showCalcModal = ref(false);
+
+const medicineCost = computed(() =>
+  tableData.value
+    .filter((row) => row.drug)
+    .reduce((sum, row) => {
+      const dosesPerDay =
+        (Number(row.durationMorning) || 0) +
+        (Number(row.durationAfternoon) || 0) +
+        (Number(row.durationNight) || 0);
+      const totalUnits = dosesPerDay * (Number(row.noOfDays) || 0);
+      return sum + (Number(row.drug.drugCost) || 0) * totalUnits;
+    }, 0),
+);
+
+const onSaveCost = (totalCost) => {
+  formData.totalAmount = totalCost;
+  calculateBalance();
+};
+
 const addRow = () => {
   tableData.value.push({
     id: nextId++,
@@ -462,7 +493,7 @@ const generateInvoice = () => {
   alert("Invoice generated!");
 };
 
-const submitData = () => {
+const submitData = async () => {
   if (!formData.treatmentDate) {
     alert("Please select a treatment date");
     return;
@@ -472,24 +503,44 @@ const submitData = () => {
     row.isEditing = false;
   });
 
-  const submitPayload = {
-    ...formData,
+  const payload = {
+    treatmentId: treatmentId.value,
     patientId: props.patientId,
-    prescriptions: tableData.value.map((row) => ({
-      drugName: row.drugName,
-      duration: formatDuration(row),
-      noOfDays: row.noOfDays,
-    })),
+    treatmentDate: formData.treatmentDate
+      ? new Date(formData.treatmentDate).toISOString()
+      : null,
+    signsSymptoms: formData.signsSymptoms,
+    tongue: formData.tongue,
+    pulse: formData.pulse,
+    results: formData.results,
+    paid: formData.paidStatus,
+    amountPaid: formData.amountPaid,
+    balance: formData.balance,
+    treatmentDrugs: tableData.value
+      .filter((row) => row.drug)
+      .map((row) => ({
+        drug: row.drug,
+        duration: formatDuration(row),
+        noOfDays: row.noOfDays,
+      })),
   };
 
-  console.log("Submitting data:", submitPayload);
-  alert("Data submitted successfully!");
-  visibleModel.value = false;
-  emit("saved");
-  resetForm();
+  saving.value = true;
+  try {
+    await apiService.treatment.saveTreatment(payload);
+    visibleModel.value = false;
+    emit("saved");
+    resetForm();
+  } catch (error) {
+    console.error("Error saving treatment:", error.message);
+    alert("Error saving treatment. Please try again.");
+  } finally {
+    saving.value = false;
+  }
 };
 
 const resetForm = () => {
+  treatmentId.value = null;
   Object.assign(formData, {
     treatmentDate: new Date(),
     signsSymptoms: "",

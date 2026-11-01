@@ -4,22 +4,76 @@
     <div class="page-header-card">
       <div>
         <h3>Panchakarma Center</h3>
-        <p>Detox and purification therapy schedules & room allocations</p>
+        <p>Schedule, track and manage Panchakarma therapy courses</p>
       </div>
     </div>
 
-    <!-- Placeholder Content -->
-    <div class="placeholder-card">
-      <div class="placeholder-icon">
-        <i class="pi pi-sparkles"></i>
-      </div>
-      <h4>Panchakarma Sessions</h4>
-      <p>Manage patient Panchakarma therapy sessions, scheduling, and progress tracking from this section.</p>
+    <div class="page-card">
+      <Tabs v-model:value="activeTab">
+        <TabList>
+          <Tab value="schedule">
+            <i class="pi pi-calendar"></i>
+            <span>Schedule</span>
+          </Tab>
+          <Tab value="calendar">
+            <i class="pi pi-calendar-plus"></i>
+            <span>Calendar</span>
+          </Tab>
+          <Tab value="types">
+            <i class="pi pi-list"></i>
+            <span>Panchkarma Types</span>
+          </Tab>
+          <Tab value="createAppointment">
+            <i class="pi pi-user-plus"></i>
+            <span>Create Appointment</span>
+          </Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel value="schedule">
+            <PanchkarmaScheduleTab />
+          </TabPanel>
+          <TabPanel value="calendar">
+            <!--
+              FullCalendar measures its container's width on mount. PrimeVue keeps
+              inactive TabPanel content in the DOM (just hidden), so mounting it
+              eagerly would measure a hidden, zero-width container and the grid
+              would stay collapsed forever. Mount it only once this tab has
+              actually been selected, then leave it mounted so navigation state
+              (which week you're on) survives switching tabs.
+            -->
+            <PanchkarmaCalendarTab v-if="hasVisitedCalendar" />
+          </TabPanel>
+          <TabPanel value="types">
+            <PanchkarmaTypesTab />
+          </TabPanel>
+          <TabPanel value="createAppointment">
+            <PanchkarmaCreateAppointmentTab />
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
     </div>
   </div>
 </template>
 
-<script lang="ts" setup></script>
+<script setup>
+import { ref, watch } from "vue";
+import Tabs from "primevue/tabs";
+import TabList from "primevue/tablist";
+import Tab from "primevue/tab";
+import TabPanels from "primevue/tabpanels";
+import TabPanel from "primevue/tabpanel";
+import PanchkarmaScheduleTab from "@/components/pages/panchkarma/PanchkarmaScheduleTab.vue";
+import PanchkarmaCalendarTab from "@/components/pages/panchkarma/PanchkarmaCalendarTab.vue";
+import PanchkarmaTypesTab from "@/components/pages/panchkarma/PanchkarmaTypesTab.vue";
+import PanchkarmaCreateAppointmentTab from "@/components/pages/panchkarma/PanchkarmaCreateAppointmentTab.vue";
+
+const activeTab = ref("schedule");
+const hasVisitedCalendar = ref(false);
+
+watch(activeTab, (value) => {
+  if (value === "calendar") hasVisitedCalendar.value = true;
+});
+</script>
 
 <style scoped>
 .panchkarma-page {
@@ -52,44 +106,16 @@
   margin: 0.25rem 0 0;
 }
 
-.placeholder-card {
+.page-card {
   background: white;
   border-radius: var(--radius-2xl);
   border: 1px solid var(--slate-100);
   box-shadow: var(--shadow-sm);
-  padding: 3rem;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0 1.5rem 1.5rem;
 }
 
-.placeholder-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: var(--emerald-50);
-  color: var(--emerald-600);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.placeholder-card h4 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--slate-900);
-  margin: 0;
-}
-
-.placeholder-card p {
-  font-size: 0.85rem;
-  color: var(--slate-400);
-  max-width: 28rem;
-  margin: 0;
-  line-height: 1.5;
+.page-card :deep(.p-tablist-tab-list) {
+  padding: 0 0.25rem;
 }
 </style>

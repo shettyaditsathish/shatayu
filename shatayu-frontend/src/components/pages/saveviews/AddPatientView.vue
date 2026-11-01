@@ -134,11 +134,19 @@
         @click="savePatient"
       />
     </div>
+
+    <!-- Success Dialog -->
+    <SuccessDialog
+      v-model:visible="showSuccessDialog"
+      message="Patient saved successfully"
+      @confirm="goToPatientDetails"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from "vue";
+import { useRouter } from "vue-router";
 import apiService from "@/api/apiservice";
 import Panel from "primevue/panel";
 import InputText from "primevue/inputtext";
@@ -147,6 +155,9 @@ import Dropdown from "primevue/dropdown";
 import Calendar from "primevue/calendar";
 import Textarea from "primevue/textarea";
 import Button from "primevue/button";
+import SuccessDialog from "@/components/SuccessDialog.vue";
+
+const router = useRouter();
 
 // Patient data
 const patient = reactive({
@@ -179,6 +190,8 @@ const currentTreatment = reactive({
 });
 
 const savingPatient = ref(false);
+const showSuccessDialog = ref(false);
+const savedPatient = ref(null);
 
 const savePatient = async () => {
   savingPatient.value = true;
@@ -195,14 +208,37 @@ const savePatient = async () => {
       address: patient.address,
       knownCases: patient.kco,
     };
-    await apiService.patient.savePatient(payload);
-    alert("Patient saved successfully");
+    const resp = await apiService.patient.savePatient(payload);
+    savedPatient.value = resp.data || payload;
+    showSuccessDialog.value = true;
   } catch (error) {
     console.error("Error saving patient:", error.message);
     alert("Error saving patient");
   } finally {
     savingPatient.value = false;
   }
+};
+
+const goToPatientDetails = () => {
+  if (!savedPatient.value) return;
+  router.push({
+    path: "/patientDetails",
+    query: {
+      patientId: savedPatient.value.patientId,
+      firstName: savedPatient.value.firstName,
+      middleName: savedPatient.value.middleName,
+      lastName: savedPatient.value.lastName,
+      age: savedPatient.value.age,
+      sex: savedPatient.value.sex,
+      initialDate: savedPatient.value.initialDate,
+      landline: savedPatient.value.landline,
+      knownCases: savedPatient.value.knownCases,
+      history: savedPatient.value.history,
+      address: savedPatient.value.address,
+      mobile1: savedPatient.value.mobile1,
+      mobile2: savedPatient.value.mobile2,
+    },
+  });
 };
 </script>
 
