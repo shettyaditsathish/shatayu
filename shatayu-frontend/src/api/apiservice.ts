@@ -1,20 +1,19 @@
+/// <reference types="vite/client" />
 // Adjust the path based on where you generated the file
 
-import axios from "axios";
 import { Api } from "./api";
 
-// The 'swagger-typescript-api' tool can generate clients using fetch or axios.
-// If you used the --axios flag during generation, you might configure axios here.
-
-const axiosInstance = axios.create({
-  baseURL: "http://localhost:8080", // Set your API base URL
-  headers: {
-    // Add any global headers, e.g., for authentication
-    //Authorization: "Bearer YOUR_TOKEN",
-  },
-});
+// In production the frontend is served by the Spring Boot backend itself
+// (same origin), so we target wherever the page is actually being served
+// from. In dev, Vite (5173) is separate from the backend, so point
+// explicitly at its port.
+// NOTE: this must never be "" - the generated Api class does
+// `baseURL: axiosConfig.baseURL || "http://localhost:8080"`, and an empty
+// string is falsy in JS, so "" silently falls back to that hardcoded
+// default instead of resolving relatively.
+export const API_BASE_URL = import.meta.env.DEV ? "http://localhost:54321" : window.location.origin;
 
 // Instantiate your generated API class
-const apiService = new Api();
+const apiService = new Api({ baseURL: API_BASE_URL });
 
 export default apiService;

@@ -52,6 +52,6 @@ public class Treatment {
     @Column(name = "BALANCE")
     private Float balance;
 
-    @OneToMany(mappedBy = "treatment", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "treatment", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TreatmentDrug> treatmentDrugs;
 }

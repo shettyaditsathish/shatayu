@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Shatayu Settings</title>
+    <style>
+      body { font-family: -apple-system, Segoe UI, sans-serif; margin: 20px; color: #222; }
+      h2 { margin-top: 0; }
+      label { display: block; margin-top: 12px; font-size: 13px; font-weight: 600; }
+      input { width: 100%; padding: 6px 8px; margin-top: 4px; box-sizing: border-box; }
+      .row { display: flex; gap: 10px; margin-top: 20px; }
+      button { padding: 8px 14px; cursor: pointer; }
+      .hint { font-size: 12px; color: #666; margin-top: 4px; }
+      .warn { font-size: 12px; color: #a35b00; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <h2>Shatayu Settings</h2>
+
+    <label>Backend Port</label>
+    <input id="port" type="number" />
+    <div class="hint">Change this if another application on this machine already uses the port.</div>
+
+    <label>Database URL (JDBC)</label>
+    <input id="dbUrl" type="text" />
+    <div class="hint">Points at your existing MySQL database. This app never creates or drops a database.</div>
+
+    <label>Database Username</label>
+    <input id="dbUser" type="text" />
+
+    <label>Database Password</label>
+    <input id="dbPassword" type="password" />
+
+    <div class="warn">Saving restarts the app to apply changes. Your existing database and its data are never modified by this screen or by installing/upgrading Shatayu.</div>
+
+    <div class="row">
+      <button id="save">Save &amp; Restart</button>
+      <button id="cancel">Cancel</button>
+    </div>
+
+    <script>
+      const els = {
+        port: document.getElementById("port"),
+        dbUrl: document.getElementById("dbUrl"),
+        dbUser: document.getElementById("dbUser"),
+        dbPassword: document.getElementById("dbPassword"),
+      };
+
+      window.shatayuSettings.get().then((values) => {
+        els.port.value = values.port;
+        els.dbUrl.value = values.dbUrl;
+        els.dbUser.value = values.dbUser;
+        els.dbPassword.value = values.dbPassword;
+      });
+
+      document.getElementById("save").addEventListener("click", async () => {
+        await window.shatayuSettings.save({
+          port: Number(els.port.value),
+          dbUrl: els.dbUrl.value,
+          dbUser: els.dbUser.value,
+          dbPassword: els.dbPassword.value,
+        });
+        await window.shatayuSettings.restartBackend();
+      });
+
+      document.getElementById("cancel").addEventListener("click", () => {
+        window.close();
+      });
+    </script>
+  </body>
+</html>

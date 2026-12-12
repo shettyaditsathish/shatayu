@@ -1,0 +1,5 @@
+node_modules/
+dist/
+resources/app.jar
+resources/jre-mac/
+resources/jre-win/

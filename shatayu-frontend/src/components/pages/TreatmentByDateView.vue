@@ -221,6 +221,7 @@
 <script setup>
 import { ref } from "vue";
 import axios from "axios";
+import { API_BASE_URL } from "@/api/apiservice";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
 import Button from "primevue/button";
@@ -296,10 +297,10 @@ const fetchData = async () => {
 
   try {
     const [treatmentResp, panchkarmaResp] = await Promise.all([
-      axios.get("http://localhost:8080/treatmentsByDate", {
+      axios.get(`${API_BASE_URL}/treatmentsByDate`, {
         params: { startDate: start, endDate: end, offset: 0, limit: treatmentRows.value },
       }),
-      axios.get("http://localhost:8080/panchkarmaByDate", {
+      axios.get(`${API_BASE_URL}/panchkarmaByDate`, {
         params: { startDate: start, endDate: end, offset: 0, limit: panchkarmaRows.value },
       }),
     ]);
@@ -325,7 +326,7 @@ const onTreatmentsPage = async (event) => {
   if (!submittedStart.value || !submittedEnd.value) return;
   treatmentListLoading.value = true;
   try {
-    const resp = await axios.get("http://localhost:8080/treatmentsByDate", {
+    const resp = await axios.get(`${API_BASE_URL}/treatmentsByDate`, {
       params: { startDate: submittedStart.value, endDate: submittedEnd.value, offset: event.first, limit: event.rows },
     });
     treatments.value = resp.data.content || [];
@@ -342,7 +343,7 @@ const onPanchkarmaPage = async (event) => {
   if (!submittedStart.value || !submittedEnd.value) return;
   panchkarmaListLoading.value = true;
   try {
-    const resp = await axios.get("http://localhost:8080/panchkarmaByDate", {
+    const resp = await axios.get(`${API_BASE_URL}/panchkarmaByDate`, {
       params: { startDate: submittedStart.value, endDate: submittedEnd.value, offset: event.first, limit: event.rows },
     });
     panchkarmaList.value = resp.data.content || [];
@@ -373,10 +374,10 @@ const calculate = async () => {
     // page of rows loaded into the table), so this is accurate no matter
     // how many treatments fall within the range.
     const [treatmentSummaryResp, panchkarmaSummaryResp] = await Promise.all([
-      axios.get("http://localhost:8080/treatmentsByDate/summary", {
+      axios.get(`${API_BASE_URL}/treatmentsByDate/summary`, {
         params: { startDate: start, endDate: end },
       }),
-      axios.get("http://localhost:8080/panchkarmaByDate/summary", {
+      axios.get(`${API_BASE_URL}/panchkarmaByDate/summary`, {
         params: { startDate: start, endDate: end },
       }),
     ]);

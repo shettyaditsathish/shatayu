@@ -74,7 +74,9 @@ public class TreatmentService {
     }
 
     public Treatment saveTreatment(Treatment treatment) {
-        treatment.setTreatmentDrugs(null);
+        if (treatment.getTreatmentDrugs() != null) {
+            treatment.getTreatmentDrugs().forEach(td -> td.setTreatment(treatment));
+        }
         return treatmentRepository.save(treatment);
     }
 }

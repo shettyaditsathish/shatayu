@@ -388,6 +388,7 @@ watch(
           const dur = parseDuration(td.duration);
           return {
             id: nextId++,
+            treatmentDrugId: td.treatmentDrugId || null,
             drug: td.drug || null,
             durationMorning: dur.morning,
             durationAfternoon: dur.afternoon,
@@ -519,6 +520,7 @@ const submitData = async () => {
     treatmentDrugs: tableData.value
       .filter((row) => row.drug)
       .map((row) => ({
+        treatmentDrugId: row.treatmentDrugId || null,
         drug: row.drug,
         duration: formatDuration(row),
         noOfDays: row.noOfDays,

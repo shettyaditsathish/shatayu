@@ -18,7 +18,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/shatayu-backend"
 FRONTEND_DIR="$ROOT_DIR/shatayu-frontend"
 LOG_DIR="$ROOT_DIR/logs"
-API_DOCS_URL="http://localhost:8080/v3/api-docs"
+API_DOCS_URL="http://localhost:54321/v3/api-docs"
 
 mkdir -p "$LOG_DIR"
 
@@ -39,7 +39,7 @@ cleanup() {
 trap cleanup EXIT
 
 if is_backend_up; then
-  echo "Backend already running at localhost:8080 — using it as-is."
+  echo "Backend already running at localhost:54321 — using it as-is."
 else
   echo "Backend not running. Starting it temporarily (./mvnw spring-boot:run)..."
   (cd "$BACKEND_DIR" && exec ./mvnw -q spring-boot:run) > "$LOG_DIR/backend.log" 2>&1 &

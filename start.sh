@@ -23,7 +23,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "Starting backend (Spring Boot) on http://localhost:8080 ..."
+echo "Starting backend (Spring Boot) on http://localhost:54321 ..."
 (cd "$BACKEND_DIR" && ./mvnw spring-boot:run) > "$LOG_DIR/backend.log" 2>&1 &
 pids+=("$!")
 

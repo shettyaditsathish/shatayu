@@ -1,0 +1,52 @@
+{
+  "name": "shatayu-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop shell for Shatayu clinic management (Electron + bundled Spring Boot backend)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.shatayu.clinicmgmt",
+    "productName": "Shatayu",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "resources/app.jar", "to": "app.jar" }
+    ],
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.medical",
+      "extraResources": [
+        { "from": "resources/jre-mac", "to": "jre" }
+      ]
+    },
+    "win": {
+      "target": ["nsis"],
+      "extraResources": [
+        { "from": "resources/jre-win", "to": "jre" }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "${productName} Setup ${version} ${arch}.${ext}"
+    }
+  }
+}

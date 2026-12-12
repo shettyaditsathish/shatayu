@@ -1,0 +1,60 @@
+name: Build desktop installers
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            jre-target: mac-arm64
+            dist-script: dist:mac
+            artifact-glob: |
+              shatayu-desktop/dist/*.dmg
+              shatayu-desktop/dist/*.zip
+          - os: windows-latest
+            jre-target: win-x64
+            dist-script: dist:win
+            artifact-glob: shatayu-desktop/dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: shatayu-frontend
+
+      - name: Install desktop dependencies
+        run: npm ci
+        working-directory: shatayu-desktop
+
+      - name: Build frontend + backend jar
+        shell: bash
+        run: bash scripts/build-release.sh
+
+      - name: Fetch bundled JRE
+        shell: bash
+        run: bash scripts/fetch-jre.sh ${{ matrix.jre-target }}
+
+      - name: Build installer
+        run: npm run ${{ matrix.dist-script }}
+        working-directory: shatayu-desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shatayu-${{ matrix.os }}
+          path: ${{ matrix.artifact-glob }}

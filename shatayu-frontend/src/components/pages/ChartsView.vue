@@ -117,6 +117,7 @@
 <script setup>
 import { ref, computed } from "vue";
 import axios from "axios";
+import { API_BASE_URL } from "@/api/apiservice";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -218,10 +219,10 @@ const fetchData = async () => {
 
   try {
     const [treatmentResp, panchkarmaResp] = await Promise.all([
-      axios.get("http://localhost:8080/treatmentsByDate/monthly", {
+      axios.get(`${API_BASE_URL}/treatmentsByDate/monthly`, {
         params: { startDate: toApiDate(start), endDate: toApiDate(end) },
       }),
-      axios.get("http://localhost:8080/panchkarmaByDate/monthly", {
+      axios.get(`${API_BASE_URL}/panchkarmaByDate/monthly`, {
         params: { startDate: toApiDate(start), endDate: toApiDate(end) },
       }),
     ]);

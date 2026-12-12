@@ -97,6 +97,6 @@ const resp = await apiService.treatments.getTreatmentsByPatientId({ patientId: 1
 
 ## Important Notes
 - `api.ts` is auto-generated — manual edits will be overwritten by `npm run sta`
-- Backend base URL hardcoded: `http://localhost:8080`
+- Backend base URL: `http://localhost:54321` in dev (set via `API_BASE_URL` in `src/api/apiservice.ts`, keyed off `import.meta.env.DEV`); relative (same-origin) in production, since the production backend serves the built frontend as static resources. Any new direct `axios` call must import `API_BASE_URL` from `@/api/apiservice` rather than hardcoding a host.
 - Memory history means browser URL doesn't change — no deep linking support
-- Backend: Spring Boot 3.4.2 + Java 17 + MySQL (`shatayudb` on localhost:3306)
+- Backend: Spring Boot 3.4.2 + Java 17 + MySQL (`shatayudb` on localhost:3306), default port 54321 (`server.port` in `application.properties`, overridable via an external `config/application.properties` placed next to the jar — Spring Boot loads that automatically with higher precedence)
